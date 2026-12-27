@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prompt Vault | @PromptAi2027</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #faf9f6;
+      color: #111;
+      font-family: system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      padding: 24px 16px 60px;
+    }
+    .container { max-width: 520px; margin: 0 auto; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #e5e4e0;
+      margin-bottom: 24px;
+      font-family: monospace;
+      font-weight: 700;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 5px 8px;
+      border: 1px solid #e5e4e0;
+      background: #fff;
+      border-radius: 6px;
+      color: #555;
+    }
+    .eyebrow {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #d96b43;
+      margin-bottom: 6px;
+    }
+    h1 { font-size: 26px; line-height: 1.25; margin-bottom: 12px; }
+    .subtitle { font-size: 14px; color: #555; margin-bottom: 20px; }
+    .card {
+      background: #fff;
+      border: 1px solid #e5e4e0;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .step-label {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      color: #555;
+      margin-bottom: 4px;
+    }
+    .step-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .step-desc { font-size: 13px; color: #555; margin-bottom: 16px; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: #111;
+      color: #fff;
+      border: 1px solid #111;
+      margin-bottom: 8px;
+    }
+    .btn-secondary {
+      background: #fff;
+      color: #111;
+      border: 1px solid #111;
+    }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .vault-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .pill {
+      font-family: monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #eee;
+    }
+    .pill.unlocked { background: #e7f6ec; color: #156e35; }
+    .prompt-box {
+      background: #f4f3ef;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 13px;
+      white-space: pre-line;
+      transition: filter 0.3s;
+    }
+    .prompt-box.locked { filter: blur(6px); user-select: none; }
+    .copy-btn {
+      margin-top: 12px;
+      background: #111;
+      color: #fff;
+      border: none;
+      display: none;
+    }
+    .copy-btn.show { display: block; }
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-family: monospace;
+      font-size: 12px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <span id="handle">@PromptAi2027</span>
+      <span class="badge">1 PROMPT • 3:4</span>
+    </div>
+
+    <div class="eyebrow">AI IMAGE PROMPT</div>
+    <h1>Penyeberangan Pejalan Kaki Setelah Hujan</h1>
+    <p class="subtitle">Follow, like, dan repost di X untuk membuka kunci prompt lengkap.</p>
+
+    <div class="card" id="step-card">
+      <div class="step-label" id="s-label">STEP 1 OF 3</div>
+      <div class="step-title" id="s-title">Follow @PromptAi2027</div>
+      <div class="step-desc" id="s-desc">Klik tombol di bawah, lalu kembali ke halaman ini.</div>
+      <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" id="btn-act">Follow di X</a>
+      <button class="btn btn-secondary" id="btn-ok" disabled>Saya sudah selesai, lanjut</button>
+    </div>
+
+    <div class="card">
+      <div class="vault-top">
+        <strong>Prompt Utama</strong>
+        <span class="pill" id="pill">LOCKED</span>
+      </div>
+      <div class="prompt-box locked" id="p-text"></div>
+      <button class="btn copy-btn" id="btn-copy">Salin Prompt</button>
+    </div>
+
+    <div class="footer">prompt lainnya di <span id="f-handle">@PromptAi2027</span></div>
+  </div>
+
+  <script>
+    const CONFIG = {
+      username: "PromptAi2027",
+      tweetId: "2137033002320548170"
+    };
+
+    const PROMPT = [
+      "Tema:\nPenyeberangan pejalan kaki setelah hujan",
+      "Subjek:\nPerempuan dewasa berusia 20-an. Sosoknya berjalan mendekati kamera di penyeberangan yang basah. Bagian atas tubuhnya hampir menghadap ke depan, puncak kepala berada dekat tepi atas, dan paha di sisi kiri gambar tampak besar di latar depan.",
+      "Karakter & Ekspresi:\nDagu ramping dan mata cokelat yang lebar. Dagu sedikit terangkat, menatap ke arah kanan atas gambar, dengan bibir merah muda berkilau sedikit terbuka. Rambut cokelat bergelombang hingga di bawah bahu. Poni tipis menggumpal seperti basah dan mengalir ke sisi pipi. Kulit berwarna beige kemerahan dengan kecerahan sedang. Wajahnya diterangi warna hangat yang lembut, dengan pantulan kecil pada bahu yang basah.",
+      "Pakaian & Pose:\nGaun tali tipis berwarna hijau toska gelap yang berkilau. Lipatan kainnya jatuh dalam di bagian depan. Tali tipis melintang di celah sisi kiri gambar, dan tali simpul yang panjang menjuntai di atas paha bagian bawah. Anting berlian perak dan kalung tipis. Siku di sisi kiri gambar ditekuk untuk menyampirkan mantel abu-abu perak, dengan tangan didekatkan ke tali tipis di sisi tubuh. Lengan satunya direntangkan ke kanan bawah sambil memegang tas clutch persegi panjang berwarna perak.",
+      "Latar & Pencahayaan:\nGaris penyeberangan putih pada permukaan jalan yang basah. Di kejauhan sebelah kiri ada mobil dan lampu merah-oranye, sementara di sebelah kanan ada bayangan orang dan pintu masuk gedung. Pantulan hijau toska dan oranye memanjang secara vertikal di permukaan jalan.",
+      "Komposisi & Kamera:\nRasio 3:4 vertikal. Dari sudut pandang agak rendah yang hampir menghadap ke depan dan dekat subjek, tangkap area dari dekat puncak kepala hingga pertengahan paha. Sosok orangnya tajam, sementara lampu dan bayangan orang di kejauhan diburamkan hingga tampak mengalir ke samping.",
+      "Tekstur & Gaya:\nFoto pemandangan malam dengan nuansa hijau toska dan kuning keemasan. Beri kesan gerak pada lipatan gaun dan pantulan di permukaan jalan yang basah."
+    ].join("\n\n");
+
+    document.getElementById("p-text").textContent = PROMPT;
+    document.getElementById("handle").textContent = "@" + CONFIG.username;
+    document.getElementById("f-handle").textContent = "@" + CONFIG.username;
+
+    const base = ["https:", "", "x.com", "intent", ""].join("/");
+    const steps = [
+      { l: "STEP 1 OF 3", t: "Follow @" + CONFIG.username, a: "Follow di X", u: base + "follow?screen_name=" + CONFIG.username },
+      { l: "STEP 2 OF 3", t: "Like Postingan", a: "Like di X", u: base + "like?tweet_id=" + CONFIG.tweetId },
+      { l: "STEP 3 OF 3", t: "Repost Postingan", a: "Repost di X", u: base + "retweet?tweet_id=" + CONFIG.tweetId }
+    ];
+
+    let idx = 0;
+    const bAct = document.getElementById("btn-act");
+    const bOk = document.getElementById("btn-ok");
+
+    function loadStep() {
+      document.getElementById("s-label").textContent = steps[idx].l;
+      document.getElementById("s-title").textContent = steps[idx].t;
+      bAct.textContent = steps[idx].a;
+      bAct.href = steps[idx].u;
+      bOk.disabled = true;
+    }
+
+    bAct.onclick = () => setTimeout(() => { bOk.disabled = false; }, 1200);
+
+    bOk.onclick = () => {
+      if (idx < 2) { idx++; loadStep(); }
+      else {
+        document.getElementById("step-card").style.display = "none";
+        const p = document.getElementById("pill");
+        p.textContent = "UNLOCKED";
+        p.classList.add("unlocked");
+        document.getElementById("p-text").classList.remove("locked");
+        document.getElementById("btn-copy").classList.add("show");
+      }
+    };
+
+    const bCopy = document.getElementById("btn-copy");
+    bCopy.onclick = async () => {
+      await navigator.clipboard.writeText(PROMPT);
+      bCopy.textContent = "✓ Berhasil Disalin!";
+      setTimeout(() => { bCopy.textContent = "Salin Prompt"; }, 2000);
+    };
+
+    loadStep();
+  </script>
+</body>
+</html>
